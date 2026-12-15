@@ -622,7 +622,7 @@ function openModal(type = 'aduan', preselectedSector = null) {
         sectorSelect.value = 'PTIS';
     } else {
         title.textContent = 'Meja Bantuan & Pertanyaan PPD Limbang';
-        desc.textContent = 'Sila lengkapkan maklumat di bawah. Pegawai sektor berkaitan akan menghubungi anda dengan segera.';
+        desc.textContent = 'Sila lengkapkan maklumat di bawah.';
         if (preselectedSector) {
             sectorSelect.value = preselectedSector;
         }
@@ -638,9 +638,8 @@ function closeModal() {
 
 function handleFormSubmit(event) {
     event.preventDefault();
-    const sector = document.getElementById('modal-sector').value;
-    closeModal();
-    showToast(`Permohonan anda kepada ${sector} telah berjaya direkodkan!`, 'success');
+    // TODO: sambungkan ke pelayan. Buat masa ini tiada data dihantar, jadi jangan papar mesej kejayaan.
+    showToast('Permohonan TIDAK dihantar kerana borang ini belum aktif. Sila hubungi 085-211145.', 'info');
 }
 
 /**

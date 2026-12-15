@@ -121,14 +121,14 @@ const SECTORS_DATA = [
         ]
     },
     {
-        id: 'sektor-pentafsiran-peperiksaan',
-        title: 'Sektor Pentafsiran dan Peperiksaan',
-        shortTitle: 'Pentafsiran & Peperiksaan',
+        id: 'sektor-pentaksiran-peperiksaan',
+        title: 'Sektor Pentaksiran dan Peperiksaan',
+        shortTitle: 'Pentaksiran & Peperiksaan',
         tagline: 'Pengurusan Peperiksaan Awam, Pentaksiran Berasaskan Sekolah (PBS) & PBD',
         color: 'rose',
         badge: 'SPP',
         icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>`,
-        description: 'Sektor Pentafsiran dan Peperiksaan memastikan kelancaran pendaftaran, pengendalian, dan keselamatan peperiksaan awam (SPM, STPM, MUET, SVM) serta menyelaras Pentaksiran Bilik Darjah (PBD) dan Ujian Akhir Sesi Akademik (UASA).',
+        description: 'Sektor Pentaksiran dan Peperiksaan memastikan kelancaran pendaftaran, pengendalian, dan keselamatan peperiksaan awam (SPM, STPM, MUET, SVM) serta menyelaras Pentaksiran Bilik Darjah (PBD) dan Ujian Akhir Sesi Akademik (UASA).',
         units: [
             'Unit Pengendalian Peperiksaan Awam (SPM / STPM / MUET)',
             'Unit Pentaksiran Berasaskan Sekolah (PBD / UASA)',
@@ -234,8 +234,8 @@ const SECTORS_DATA = [
 const ANNOUNCEMENTS = [
     {
         date: '23 Nov 2026',
-        sector: 'Sektor Pentafsiran dan Peperiksaan',
-        tabId: 'sektor-pentafsiran-peperiksaan',
+        sector: 'Sektor Pentaksiran dan Peperiksaan',
+        tabId: 'sektor-pentaksiran-peperiksaan',
         title: 'Taklimat Akhir Petugas & Ketua Pengawas Peperiksaan SPM Daerah Limbang',
         summary: 'Semua petugas yang dilantik dimohon menyemak jadual penempatan pusat peperiksaan dan melengkapkan borang pengesahan kehadiran.'
     },
