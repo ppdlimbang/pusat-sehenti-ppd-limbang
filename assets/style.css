@@ -1,0 +1,25 @@
+body {
+    font-family: 'Inter', sans-serif;
+}
+/* Menyembunyikan bar skrol untuk navigasi mudah alih */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+/* Animasi peralihan kandungan tab */
+@keyframes fadeInSlide {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.tab-animate {
+    animation: fadeInSlide 0.28s ease-out forwards;
+}
