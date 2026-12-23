@@ -88,7 +88,16 @@ window.CARTA_DATA = {
     {"id":"s7","parent":"r","unit":"Sektor Pentaksiran dan Peperiksaan","name":"Serau Anak Bangit","post":"Pen. Peg. PD, PPP","grade":"DG10/DG12 (KUJ)","photo":""},
     {"id":"q2","parent":"s7","unit":"","name":"Padrick Anak Elli","post":"Pen. Peg. PD, PPP","grade":"DG10/DG12 (KUJ)","photo":""},
     {"id":"s1","parent":"r","unit":"Sektor Pengurusan","name":"Roznisa Binti Sapar","post":"PPT","grade":"N7","photo":""},
-    {"id":"s8","parent":"r","unit":"Pasukan Teknikal ICT Sekolah (PTIS)","name":"","post":"","grade":"","photo":""},
-    {"id":"c1","parent":"s8","unit":"","name":"","post":"Penyelaras","grade":"","photo":""}
+    {"id":"s8","parent":"r","unit":"Pasukan Teknikal ICT Sekolah (PTIS)","name":"","post":"Penyelaras","grade":"","photo":""},
+    {"id":"pt1","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt2","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt3","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt4","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt5","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt6","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt7","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt8","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt9","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""},
+    {"id":"pt10","parent":"s8","unit":"","name":"","post":"","grade":"","photo":""}
   ]
 };

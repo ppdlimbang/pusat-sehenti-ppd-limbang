@@ -161,7 +161,7 @@ dialog input[type=text]:focus,dialog input[type=password]:focus,dialog input[typ
   <form id="fEdit" method="dialog">
     <h3 id="eHead">Sunting pegawai</h3>
     <label>Sektor / unit (pilihan)<input type="text" id="eUnit" autocomplete="off" placeholder="cth. Sektor Pengurusan"></label>
-    <p class="hint">Untuk kad sektor atau unit sahaja, biarkan nama kosong. Tulis "Kosong" pada nama untuk jawatan kosong.</p>
+    <p class="hint">Untuk kad sektor atau unit sahaja, biarkan nama dan jawatan kosong. Isi jawatan untuk menjadikannya kad ketua. Tulis "Kosong" pada nama untuk jawatan kosong.</p>
     <label>Nama<input type="text" id="eName" autocomplete="off"></label>
     <label>Jawatan<input type="text" id="ePost" autocomplete="off"></label>
     <label>Gred<input type="text" id="eGrade" autocomplete="off" placeholder="cth. N41"></label>
@@ -225,7 +225,7 @@ const kids=id=>S.people.filter(p=>p.parent===id);
 const byId=id=>S.people.find(p=>p.id===id);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
 const isVac=p=>/^\(?\s*kosong\s*\)?$/i.test(p.name||'');
-const isGrp=p=>!p.name&&!!p.unit;
+const isGrp=p=>!p.name&&!p.post&&!!p.unit;
 const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 function branch(p,depth){
