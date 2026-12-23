@@ -149,7 +149,7 @@ function render(){
   const focus=view?byId(view):null,inSet=focus?descendants(focus.id):null;
   $('tSub').textContent=focus?(focus.unit||focus.name):(S.sub||'');
   const ppl=S.people.filter(p=>p.name&&(!inSet||inSet.has(p.id))),vac=ppl.filter(isVac).length;
-  $('tStat').innerHTML=ppl.length?`<span class="chip"><b>${ppl.length}</b>jawatan</span><span class="chip f"><b>${ppl.length-vac}</b>diisi</span><span class="chip v"><b>${vac}</b>kosong</span>`:'';
+  $('tStat').innerHTML=ppl.length?`<span class="chip"><b>${ppl.length}</b>jawatan</span><span class="chip f"><b>${ppl.length-vac}</b>diisi</span><span class="chip v"><b>${vac}</b>kosong</span>`:focus?'<span class="chip">Senarai pegawai akan dikemas kini</span>':'';
   const r=roots();
   $('tree').innerHTML=focus?`<ul>${branch(focus,1)}</ul>`:r.length?`<ul>${r.map(x=>branch(x,0)).join('')}</ul>`:`<div id="empty"><p>Carta organisasi belum tersedia.</p></div>`;
   $('tree').style.zoom=zoom;$('zl').textContent=Math.round(zoom*100)+'%';
