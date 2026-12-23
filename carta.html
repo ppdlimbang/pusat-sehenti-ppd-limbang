@@ -74,7 +74,7 @@ main{flex:1;display:flex;flex-direction:column}
 .tree ul.col>li:last-child{padding-bottom:0}
 .tree ul.col>li::before,.tree ul.col>li::after{display:none}
 .tree ul.col::before{height:auto;bottom:40px}
-/* senarai panjang: dua lajur dengan garis tengah */
+/* ahli terus di bawah sektor (lebih 5 orang): dua lajur dengan garis tengah. Ahli unit kekal satu lajur memanjang. */
 .tree ul.col.two{display:grid;grid-template-columns:repeat(2,auto);gap:14px 26px;justify-content:center;align-items:start}
 .tree ul.col.two>li{padding:0}
 .tree>ul>li{padding-top:0}
@@ -263,7 +263,7 @@ function branch(p,depth){
   const inner=grp?`<span class="unit">${esc(p.unit)}</span>`:`${p.unit?`<span class="unit">${esc(p.unit)}</span>`:''}<span class="ph">${isVac(p)?'?':face(p)}</span><b>${esc(isVac(p)?'Jawatan kosong':(p.name||'Nama akan dikemas kini'))}</b>${p.post?`<span class="post">${esc(p.post)}</span>`:''}${p.grade?`<span class="gr">${esc(gLabel(p.grade))}</span>`:''}`;
   const act=editing?` tabindex="0" role="button" aria-label="Sunting ${esc(p.name||p.unit||p.post)}"`:'';
   const style=depth===1?` style="${accent(p.id)}"`:'';
-  return `<li${style}><div class="node"><div class="${cls}" data-id="${esc(p.id)}"${act}>${inner}</div></div>${k.length?`<ul${col?` class="col${k.length>5?' two':''}"`:''}>${k.map(c=>branch(c,depth+1)).join('')}</ul>`:''}</li>`;
+  return `<li${style}><div class="node"><div class="${cls}" data-id="${esc(p.id)}"${act}>${inner}</div></div>${k.length?`<ul${col?` class="col${k.length>5&&depth===1?' two':''}"`:''}>${k.map(c=>branch(c,depth+1)).join('')}</ul>`:''}</li>`;
 }
 function renderNav(){
   const sec=sectors();
