@@ -52,6 +52,12 @@ document.addEventListener('DOMContentLoaded', () => {
     updateLiveClock();
     setInterval(updateLiveClock, 60000);
     
+    // Pautan lama carta-organisasi.html(?sektor=...) dibawa ke carta skrin penuh
+    if (activeTabId === CHART_PAGE.id) {
+        window.location.replace(chartUrl(new URLSearchParams(window.location.search).get('sektor')));
+        return;
+    }
+
     // Pautan lama (cth: index.html#ptis) dibawa ke halaman sektor yang betul
     const hash = window.location.hash.replace('#', '');
     if (hash !== activeTabId && SECTORS_DATA.some(s => s.id === hash)) {
@@ -172,7 +178,16 @@ function renderNavigation() {
  * Nama fail HTML bagi setiap tab
  */
 function pageUrl(tabId) {
-    return tabId === 'laman-utama' ? 'index.html' : `${tabId}.html`;
+    if (tabId === 'laman-utama') return 'index.html';
+    // Carta organisasi dibuka skrin penuh, tanpa menu sisi
+    if (tabId === CHART_PAGE.id) return 'carta.html';
+    return `${tabId}.html`;
+}
+
+/** Pautan carta skrin penuh untuk satu sektor (cth. carta.html#sektor-perancangan) */
+function chartUrl(sectorId) {
+    const section = CHART_SECTION[sectorId];
+    return `carta.html${section ? '#' + section : ''}`;
 }
 
 /**
@@ -310,59 +325,11 @@ function renderActiveTab() {
     void container.offsetWidth; // trigger reflow
     container.classList.add('tab-animate');
 
-    if (activeTabId === CHART_PAGE.id) {
-        container.innerHTML = buildChartContent();
-    } else if (sector.isHome) {
+    if (sector.isHome) {
         container.innerHTML = buildHomeContent();
     } else {
         container.innerHTML = buildSectorContent(sector);
     }
-}
-
-/**
- * Membina templat HTML bagi tab Carta Organisasi.
- * ?sektor=<id tab sektor> membuka carta pada sektor itu sahaja.
- */
-function buildChartContent() {
-    const wanted = new URLSearchParams(window.location.search).get('sektor');
-    const section = CHART_SECTION[wanted] || '';
-    const src = `carta.html${section ? '#' + section : ''}`;
-
-    return `
-        <!-- Breadcrumb -->
-        <div class="flex items-center gap-2 text-xs text-slate-500 mb-4">
-            <button onclick="switchTab('laman-utama')" class="hover:text-blue-700 font-medium">Laman Utama</button>
-            <span>/</span>
-            <span class="font-semibold text-slate-800">Carta Organisasi</span>
-        </div>
-
-        <!-- Banner -->
-        <section class="rounded-3xl bg-gradient-to-r from-navy-900 to-blue-800 text-white p-6 sm:p-8 shadow-lg mb-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="max-w-2xl">
-                    <span class="text-xs text-slate-200 font-medium">Pejabat Pendidikan Daerah Limbang</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">Carta Organisasi</h2>
-                    <p class="mt-2 text-sm text-slate-200 leading-relaxed">Kenali pegawai di setiap sektor dan unit PPD Limbang. Pilih satu sektor atau cari nama, jawatan dan unit untuk mengetahui pegawai yang boleh dihubungi.</p>
-                </div>
-                <a href="${src}" target="_blank" rel="noopener" class="shrink-0 w-full sm:w-auto px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
-                    <span>Buka Skrin Penuh</span>
-                </a>
-            </div>
-        </section>
-
-        ${isLoggedIn ? `
-            <div class="mb-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                <p class="text-sm font-semibold text-emerald-900">Mod sunting aktif (${currentUser}). Klik mana-mana kad dalam carta untuk menyunting, atau tekan Tambah. Tekan <strong>Simpan</strong> dalam carta untuk menyiarkan perubahan.</p>
-            </div>
-        ` : ''}
-
-        <!-- Carta: baca sahaja untuk pelawat, boleh disunting selepas log masuk -->
-        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-            <iframe data-carta src="${src}" title="Carta Organisasi Pejabat Pendidikan Daerah Limbang" class="block w-full border-0" style="height: max(560px, calc(100vh - 180px));" loading="lazy"></iframe>
-        </section>
-    `;
 }
 
 /**
@@ -625,7 +592,7 @@ function buildSectorContent(sector) {
                         <span>Hubungi Sektor Ini</span>
                     </button>
                     ${CHART_SECTION[sector.id] ? `
-                        <a href="${pageUrl(CHART_PAGE.id)}?sektor=${sector.id}" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <a href="${chartUrl(sector.id)}" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">${CHART_PAGE.icon}</svg>
                             <span>Pegawai Sektor Ini</span>
                         </a>
@@ -829,17 +796,6 @@ async function handleLoginSubmit(event) {
 }
 
 function logoutUser() {
-    // Carta organisasi dalam iframe mungkin ada perubahan yang belum disimpan
-    const chartFrame = document.querySelector('iframe[data-carta]');
-    try {
-        if (chartFrame && chartFrame.contentWindow.cartaHasUnsavedChanges &&
-            chartFrame.contentWindow.cartaHasUnsavedChanges() &&
-            !confirm('Perubahan carta organisasi belum disimpan dan akan hilang. Log keluar juga?')) {
-            return;
-        }
-    } catch (err) {
-        // Abaikan jika iframe tidak boleh dibaca
-    }
     GH.logout();
     isLoggedIn = false;
     currentUser = '';

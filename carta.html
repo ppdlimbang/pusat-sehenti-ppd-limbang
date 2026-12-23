@@ -20,6 +20,7 @@ button{cursor:pointer}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--rule);padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:17px}
+.btn{text-decoration:none}
 .brand span{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
 .tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
@@ -118,6 +119,7 @@ dialog input[type=text]:focus,dialog select:focus{border-color:var(--blue);outli
 <body>
 <div id="root">
 <header>
+  <a class="btn" id="bBack" href="index.html"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Kembali</span></a>
   <div class="brand"><span><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span>Carta Organisasi</div>
   <div class="tb">
     <select id="vSel" aria-label="Pilih sektor untuk dipaparkan"><option value="">Semua sektor</option></select>
@@ -368,6 +370,13 @@ $('tree').addEventListener('keydown',e=>{if(!editing||(e.key!=='Enter'&&e.key!==
 $('bAdd').addEventListener('click',()=>{const r=roots()[0];openEdit(null,view||(r?r.id:null))});
 $('bSave').addEventListener('click',save);
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* Kembali ke halaman portal sebelum ini; jika dibuka terus, ke Laman Utama */
+$('bBack').addEventListener('click',e=>{
+  let fromSite=false;
+  try{const r=new URL(document.referrer);fromSite=r.origin===location.origin&&r.pathname.replace(/[^/]*$/,'')===location.pathname.replace(/[^/]*$/,'')&&!/carta(-organisasi)?\.html$/.test(r.pathname)}catch(_){}
+  if(fromSite&&history.length>1){e.preventDefault();history.back()}
+});
 
 readHash();fillSel();fit();
 startEditing();
