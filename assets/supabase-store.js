@@ -14,6 +14,7 @@ const DB = (() => {
     const URL_ = 'https://wqnhvmzshwzhfelbjjix.supabase.co';
     const KEY = 'sb_publishable_AVRdnrlio7oRu95_XGT0jA_pTs1p16N';
     const STORE = 'ppd-limbang-supabase';
+    const BUCKET = 'gambar';
 
     const fail = (code, message) => Object.assign(new Error(message), { code });
     const configured = () => !!KEY;
@@ -159,5 +160,27 @@ const DB = (() => {
         throw fail('forbidden', 'Akaun anda tiada kebenaran menyunting. Minta pentadbir menambah emel anda dalam jadual penyunting.');
     }
 
-    return { configured, session, login, logout, read, write };
+    /**
+     * Muat naik gambar ke bucket awam "gambar". Kembalikan URL awamnya.
+     * Nama fail sentiasa baharu, jadi gambar lama kekal untuk versi carta terdahulu.
+     */
+    async function upload(path, blob) {
+        try {
+            await authed(`/storage/v1/object/${BUCKET}/${path}`, {
+                method: 'POST',
+                headers: { 'Content-Type': blob.type, 'x-upsert': 'false' },
+                body: blob
+            });
+        } catch (e) {
+            if (/bucket not found/i.test(e.message)) throw fail('no_bucket', 'Storan gambar belum disediakan. Jalankan bahagian GAMBAR PEGAWAI dalam supabase/schema.sql di SQL Editor.');
+            if (/row-level security|unauthori[sz]ed|403/i.test(e.message)) throw fail('forbidden', 'Akaun anda tiada kebenaran memuat naik gambar. Pastikan emel anda dalam jadual penyunting.');
+            if (/too large|exceeded|size/i.test(e.message)) throw fail('too_large', 'Gambar terlalu besar.');
+            throw e;
+        }
+        return publicUrl(path);
+    }
+
+    const publicUrl = path => `${URL_}/storage/v1/object/public/${BUCKET}/${path}`;
+
+    return { configured, session, login, logout, read, write, upload, publicUrl };
 })();

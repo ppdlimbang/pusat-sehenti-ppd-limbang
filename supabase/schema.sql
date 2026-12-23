@@ -109,3 +109,25 @@ revoke all on function public.kandungan_sebelum_kemaskini() from public, anon, a
 --     ('pegawai1@moe.gov.my', 'Nama Pegawai 1'),
 --     ('pegawai2@moe.gov.my', 'Nama Pegawai 2')
 -- on conflict (email) do nothing;
+
+-- =====================================================================
+-- GAMBAR PEGAWAI (carta organisasi)
+-- Gambar disimpan dalam bucket awam "gambar". Semua boleh melihat;
+-- hanya penyunting boleh memuat naik atau memadam.
+-- =====================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('gambar', 'gambar', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+    set public = true,
+        file_size_limit = excluded.file_size_limit,
+        allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Penyunting memuat naik gambar" on storage.objects;
+create policy "Penyunting memuat naik gambar" on storage.objects
+    for insert to authenticated
+    with check (bucket_id = 'gambar' and public.adalah_penyunting());
+
+drop policy if exists "Penyunting memadam gambar" on storage.objects;
+create policy "Penyunting memadam gambar" on storage.objects
+    for delete to authenticated
+    using (bucket_id = 'gambar' and public.adalah_penyunting());
