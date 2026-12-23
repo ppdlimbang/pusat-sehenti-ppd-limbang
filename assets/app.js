@@ -42,7 +42,7 @@ const CHART_SECTION = {
     'sektor-pentaksiran-peperiksaan': 'sektor-pentaksiran-dan-peperiksaan',
     'sektor-psikologi-kaunseling': 'sektor-psikologi-dan-kaunseling',
     'sektor-pengurusan': 'sektor-pengurusan',
-    'ptis': 'ptis'
+    'ptis': 'pasukan-teknikal-ict-sekolah-ptis'
 };
 
 /**

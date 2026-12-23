@@ -136,7 +136,7 @@ const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 function branch(p,depth){
   const k=kids(p.id),col=k.length&&k.every(c=>!kids(c.id).length);
   const cls='card'+(depth===0?' lead':'')+(isGrp(p)?' grp':'')+(isGrp(p)&&(depth===1||/^sektor\b/i.test(p.unit))?' sec':'')+(isVac(p)?' vac':'');
-  const inner=isGrp(p)?`<span class="unit">${esc(p.unit)}</span>`:`${p.unit?`<span class="unit">${esc(p.unit)}</span>`:''}<span class="ph" style="background:${tint(p.id)}">${isVac(p)?'?':face(p)}</span><b>${esc(isVac(p)?'Jawatan kosong':(p.name||'Tanpa nama'))}</b><span class="post">${esc(p.post)}</span>${p.grade?`<span class="gr">${esc(gLabel(p.grade))}</span>`:''}`;
+  const inner=isGrp(p)?`<span class="unit">${esc(p.unit)}</span>`:`${p.unit?`<span class="unit">${esc(p.unit)}</span>`:''}<span class="ph" style="background:${tint(p.id)}">${isVac(p)?'?':face(p)}</span><b>${esc(isVac(p)?'Jawatan kosong':(p.name||'Nama akan dikemas kini'))}</b><span class="post">${esc(p.post)}</span>${p.grade?`<span class="gr">${esc(gLabel(p.grade))}</span>`:''}`;
   return `<li><div class="node"><div class="${cls}" data-id="${esc(p.id)}">${inner}</div></div>${k.length?`<ul${col?' class="col"':''}>${k.map(c=>branch(c,depth+1)).join('')}</ul>`:''}</li>`;
 }
 function roots(){return S.people.filter(p=>!p.parent||!byId(p.parent))}

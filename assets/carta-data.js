@@ -85,6 +85,7 @@ window.CARTA_DATA = {
     {"id":"s7","parent":"r","unit":"Sektor Pentaksiran dan Peperiksaan","name":"","post":"","grade":"","photo":""},
     {"id":"q1","parent":"s7","unit":"","name":"Serau Anak Bangit","post":"Pen. Peg. PD, PPP","grade":"DG10/DG12 (KUJ)","photo":""},
     {"id":"q2","parent":"s7","unit":"","name":"Padrick Anak Elli","post":"Pen. Peg. PD, PPP","grade":"DG10/DG12 (KUJ)","photo":""},
-    {"id":"s8","parent":"r","unit":"PTIS","name":"","post":"","grade":"","photo":""}
+    {"id":"s8","parent":"r","unit":"Pasukan Teknikal ICT Sekolah (PTIS)","name":"","post":"","grade":"","photo":""},
+    {"id":"c1","parent":"s8","unit":"","name":"","post":"Penyelaras","grade":"","photo":""}
   ]
 };
