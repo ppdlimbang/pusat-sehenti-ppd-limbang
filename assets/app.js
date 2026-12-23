@@ -41,7 +41,8 @@ const CHART_SECTION = {
     'sektor-pembangunan-murid': 'sektor-pembangunan-murid',
     'sektor-pentaksiran-peperiksaan': 'sektor-pentaksiran-dan-peperiksaan',
     'sektor-psikologi-kaunseling': 'sektor-psikologi-dan-kaunseling',
-    'sektor-pengurusan': 'sektor-pengurusan'
+    'sektor-pengurusan': 'sektor-pengurusan',
+    'ptis': 'ptis'
 };
 
 /**
