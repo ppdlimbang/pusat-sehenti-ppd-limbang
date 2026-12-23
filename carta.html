@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta Organisasi | Pejabat Pendidikan Daerah Limbang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Paparan baca sahaja. Data pegawai: assets/carta-data.js */
+:root{color-scheme:light;--bg:#ffffff;--dot:#e4e7ef;--ink:#141a29;--muted:#5a6377;--card:#ffffff;--rule:#e1e4eb;--line:#b9c1d1;--blue:#1f4fd8;--blued:#173da8;--tint:#edf2ff;--tink:#1f4fd8;--gold:#f5b700;--red:#e0483a;--field:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+#root{display:flex;flex-direction:column;min-height:100%}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--rule);padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:17px}
+.brand span{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sq{width:44px;padding:0;justify-content:center}
+.zoom{display:flex;align-items:center;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.zoom .btn{border:0;border-radius:0}
+#zl{min-width:52px;text-align:center;font-size:14px;font-weight:600;color:var(--muted)}
+.find{position:relative;display:flex;align-items:center}
+.find svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+#q{min-height:44px;width:220px;border-radius:10px;border:1px solid var(--rule);background:var(--field);color:var(--ink);padding:0 12px 0 38px;font-size:16px}
+#vSel{min-height:44px;max-width:280px;border-radius:10px;border:1px solid var(--rule);background:var(--field);color:var(--ink);padding:0 10px;font-size:16px;font-weight:600}
+#q::placeholder{color:var(--muted)}
+main{flex:1;display:flex;flex-direction:column}
+#view{flex:1;overflow:auto;background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px}
+#sheet{width:max-content;min-width:100%;padding:40px max(16px,3vw) 48px;background:radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px,var(--bg)}
+#hg{text-align:center;margin:0;padding:28px max(16px,3vw) 20px;background:var(--bg);border-bottom:1px solid var(--rule)}
+#hg h2{font:800 clamp(26px,4.2vw,42px)/1.08 "Plus Jakarta Sans",system-ui,sans-serif;margin:0;color:var(--ink);letter-spacing:-.01em}
+#tSub{margin:8px 0 0;color:var(--muted);font-size:17px}
+#tStat{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+#tStat:empty{display:none}
+.chip{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--card);border:1px solid var(--rule);color:var(--ink)}
+.chip b{font-weight:800;margin-right:4px}
+.chip.f b{color:var(--tink)}
+.chip.v b{color:var(--red)}
+.tree ul{display:flex;justify-content:center;margin:0;padding:28px 0 0;position:relative}
+.tree>ul{padding-top:0}
+.tree li{list-style:none;position:relative;padding:28px 9px 0;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:28px;border-top:1.5px solid var(--line)}
+.tree li::after{right:auto;left:50%;border-left:1.5px solid var(--line)}
+.tree li:only-child::before{display:none}
+.tree li:only-child::after{border-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0 none}
+.tree li:last-child::before{border-right:1.5px solid var(--line);border-radius:0 12px 0 0}
+.tree li:first-child::after{border-radius:12px 0 0 0}
+.tree li:only-child::after{border-radius:0}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:1.5px solid var(--line);height:28px}
+.tree ul.col{flex-direction:column;align-items:center}
+.tree ul.col>li{padding:0 0 14px}
+.tree ul.col>li:last-child{padding-bottom:0}
+.tree ul.col>li::before,.tree ul.col>li::after{display:none}
+.tree ul.col::before{height:auto;bottom:40px}
+.tree>ul>li{padding-top:0}
+.tree>ul>li::before,.tree>ul>li::after{display:none}
+.node{position:relative;display:flex;flex-direction:column;align-items:center}
+.card{position:relative;z-index:1;width:190px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;box-shadow:0 1px 2px rgb(16 24 40/.05),0 6px 16px rgb(16 24 40/.07)}
+.card .unit{align-self:stretch;margin:-16px -12px 12px;padding:8px 10px;border-radius:13px 13px 0 0;background:var(--blue);color:#fff;font-weight:700;font-size:13px;line-height:1.3}
+.card.grp{background:var(--tint);border:1px solid #bfcdf6;padding:12px;box-shadow:none}
+.card.grp .unit{margin:0;padding:0;background:none;color:var(--tink);font-size:14px}
+.card.grp.sec{background:var(--blue);border-color:var(--blue);padding:14px 12px}
+.card.grp.sec .unit{color:#fff}
+.card.vac{border:1.5px dashed var(--red);box-shadow:none}
+.card.vac b{color:var(--red)}
+.card.vac .ph{background:transparent!important;color:var(--red);border:1.5px dashed var(--red);box-shadow:none}
+.card.lead{background:var(--blue);color:#fff;border-color:var(--blue);width:230px;padding:20px 14px 18px}
+.card.hit{outline:3px solid var(--gold);outline-offset:3px}
+.ph{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;overflow:hidden;margin-bottom:10px;font-weight:700;font-size:21px;color:#fff;background:#4b6bdc;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--rule)}
+.lead .ph{width:84px;height:84px;font-size:26px;box-shadow:0 0 0 3px var(--blue),0 0 0 5px var(--gold)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card b{font-weight:700;font-size:14.5px;line-height:1.3}
+.lead b{font-size:16px}
+.card .post{font-size:13px;line-height:1.35;color:var(--muted)}
+.lead .post{color:#dbe4ff}
+.gr{margin-top:8px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--tint);color:var(--tink)}
+.lead .gr{background:var(--gold);color:#2a2000}
+#empty{text-align:center;padding:40px 16px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141a29;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);z-index:9}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){#vSel{flex:1 1 100%;max-width:none;order:8}.find,#q{width:100%}.find{order:9}.tb{width:100%}.btn .t{display:none}}
+</style>
+</head>
+<body>
+<div id="root">
+<header>
+  <div class="brand"><span><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span>Carta Organisasi</div>
+  <div class="tb">
+    <select id="vSel" aria-label="Pilih sektor untuk dipaparkan"><option value="">Semua sektor</option></select>
+    <label class="find"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cari nama, jawatan, unit" aria-label="Cari pegawai"></label>
+    <div class="zoom"><button class="btn sq" id="bOut" type="button" aria-label="Zum keluar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span id="zl">100%</span><button class="btn sq" id="bIn" type="button" aria-label="Zum masuk"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <button class="btn" id="bPng" type="button" aria-label="Muat turun carta sebagai gambar PNG"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">PNG</span></button>
+  </div>
+</header>
+<main>
+  <hgroup id="hg"><h2 id="tTitle"></h2><p id="tSub"></p><p id="tStat"></p></hgroup>
+  <div id="view">
+    <div id="sheet">
+      <div class="tree" id="tree"></div>
+    </div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+</div>
+<script src="assets/carta-data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const S=window.CARTA_DATA||{title:'',sub:'',people:[]};
+let zoom=1,view='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colors=['#2f7d6a','#c8553d','#3d6fb6','#8a5a9e','#b7832f','#1f8a9b','#6b7f2a'];
+const initials=n=>String(n||'?').replace(/^(dato'?\s*sri|dato'?|datin|datuk|tan sri|encik|puan|cik|tuan|ustaz|ustazah|haji|hajah|dr\.?|ir\.?|ts\.?)\s+/i,'').split(/\s+/).filter(w=>!/^(bin|binti|a\/l|a\/p)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const tint=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return colors[h%colors.length]};
+const gLabel=g=>!g?'':/^gred/i.test(g)?g:'Gred '+g;
+const okPic=p=>typeof p==='string'&&(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p)||/^assets\/[\w\-\/]+\.(png|jpe?g|webp)$/i.test(p));
+const face=p=>okPic(p.photo)?`<img src="${esc(p.photo)}" alt="">`:esc(initials(p.name));
+const kids=id=>S.people.filter(p=>p.parent===id);
+const byId=id=>S.people.find(p=>p.id===id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const isVac=p=>/^\(?\s*kosong\s*\)?$/i.test(p.name||'');
+const isGrp=p=>!p.name&&!!p.unit;
+const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+function branch(p,depth){
+  const k=kids(p.id),col=k.length&&k.every(c=>!kids(c.id).length);
+  const cls='card'+(depth===0?' lead':'')+(isGrp(p)?' grp':'')+(isGrp(p)&&(depth===1||/^sektor\b/i.test(p.unit))?' sec':'')+(isVac(p)?' vac':'');
+  const inner=isGrp(p)?`<span class="unit">${esc(p.unit)}</span>`:`${p.unit?`<span class="unit">${esc(p.unit)}</span>`:''}<span class="ph" style="background:${tint(p.id)}">${isVac(p)?'?':face(p)}</span><b>${esc(isVac(p)?'Jawatan kosong':(p.name||'Tanpa nama'))}</b><span class="post">${esc(p.post)}</span>${p.grade?`<span class="gr">${esc(gLabel(p.grade))}</span>`:''}`;
+  return `<li><div class="node"><div class="${cls}" data-id="${esc(p.id)}">${inner}</div></div>${k.length?`<ul${col?' class="col"':''}>${k.map(c=>branch(c,depth+1)).join('')}</ul>`:''}</li>`;
+}
+function roots(){return S.people.filter(p=>!p.parent||!byId(p.parent))}
+function sectors(){return roots().flatMap(r=>kids(r.id))}
+function descendants(id){const out=new Set([id]);let grew=true;while(grew){grew=false;for(const p of S.people)if(p.parent&&out.has(p.parent)&&!out.has(p.id)){out.add(p.id);grew=true}}return out}
+function fillSel(){const s=$('vSel');s.innerHTML='<option value="">Semua sektor</option>'+sectors().map(p=>`<option value="${esc(p.id)}">${esc(p.unit||p.name)}</option>`).join('');s.value=view}
+
+function render(){
+  $('tTitle').textContent=S.title||'Carta organisasi';
+  const focus=view?byId(view):null,inSet=focus?descendants(focus.id):null;
+  $('tSub').textContent=focus?(focus.unit||focus.name):(S.sub||'');
+  const ppl=S.people.filter(p=>p.name&&(!inSet||inSet.has(p.id))),vac=ppl.filter(isVac).length;
+  $('tStat').innerHTML=ppl.length?`<span class="chip"><b>${ppl.length}</b>jawatan</span><span class="chip f"><b>${ppl.length-vac}</b>diisi</span><span class="chip v"><b>${vac}</b>kosong</span>`:'';
+  const r=roots();
+  $('tree').innerHTML=focus?`<ul>${branch(focus,1)}</ul>`:r.length?`<ul>${r.map(x=>branch(x,0)).join('')}</ul>`:`<div id="empty"><p>Carta organisasi belum tersedia.</p></div>`;
+  $('tree').style.zoom=zoom;$('zl').textContent=Math.round(zoom*100)+'%';
+  search(false);
+}
+function search(scroll=true){
+  const q=$('q').value.trim().toLowerCase();let first=null;
+  document.querySelectorAll('.card').forEach(c=>{const p=byId(c.dataset.id);const hit=q&&p&&[p.unit,p.name,p.post,p.grade].join(' ').toLowerCase().includes(q);c.classList.toggle('hit',!!hit);if(hit&&!first)first=c});
+  if(first&&scroll){
+    const v=$('view'),cr=first.getBoundingClientRect(),vr=v.getBoundingClientRect();
+    v.scrollTo({left:v.scrollLeft+cr.left-vr.left-(vr.width-cr.width)/2,top:v.scrollTop+cr.top-vr.top-(vr.height-cr.height)/2,behavior:'smooth'});
+  }
+}
+function center(){const v=$('view');v.scrollLeft=(v.scrollWidth-v.clientWidth)/2}
+function fit(){zoom=1;render();const w=$('tree').scrollWidth,v=$('view').clientWidth-40;if(w>v){zoom=Math.max(.5,Math.floor(v/w*20)/20);render()}$('view').scrollTop=0;requestAnimationFrame(center)}
+function readHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}const m=h&&sectors().find(p=>slug(p.unit||p.name)===h);view=m?m.id:''}
+function setView(id){
+  view=id;const p=byId(id);
+  try{history.replaceState(null,'',location.pathname+location.search+(p?'#'+slug(p.unit||p.name):''))}catch(e){}
+  fillSel();fit();
+}
+
+$('vSel').addEventListener('change',e=>setView(e.target.value));
+addEventListener('hashchange',()=>{const o=view;readHash();if(view!==o){fillSel();fit()}});
+$('bIn').addEventListener('click',()=>{zoom=Math.min(1.4,+(zoom+.1).toFixed(2));render()});
+$('bOut').addEventListener('click',()=>{zoom=Math.max(.4,+(zoom-.1).toFixed(2));render()});
+$('q').addEventListener('input',()=>search());
+
+const fname=()=>{const vp=view&&byId(view);return 'carta-organisasi-ppd-limbang'+(vp?'-'+slug(vp.unit||vp.name):'')+'.png'};
+$('bPng').addEventListener('click',async()=>{
+  const b=$('bPng'),bt=b.querySelector('.t');b.disabled=true;bt.textContent='Menyediakan…';
+  const z=zoom;
+  try{
+    if(!window.html2canvas)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+    zoom=1;render();
+    const el=$('sheet');
+    const cv=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,onclone:d=>{const s=d.getElementById('sheet'),h=d.getElementById('hg');s.style.backgroundImage='none';h.style.border='0';h.style.paddingBottom='36px';s.prepend(h)}});
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=fname();document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast('Gambar carta dimuat turun');
+  }catch(e){toast('Gagal menyediakan gambar carta')}
+  zoom=z;render();
+  b.disabled=false;bt.textContent='PNG';
+});
+
+readHash();fillSel();fit();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(zoom!==1||$('tree').scrollWidth>$('view').clientWidth)fit()});
+}
+</script>
+</body>
+</html>

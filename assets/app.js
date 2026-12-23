@@ -21,6 +21,30 @@ const COLOR_STYLES = {
 };
 
 /**
+ * Tab Carta Organisasi: bukan sektor, jadi disimpan di luar SECTORS_DATA.
+ * Carta dipaparkan oleh carta.html; data pegawai dalam assets/carta-data.js.
+ */
+const CHART_PAGE = {
+    id: 'carta-organisasi',
+    title: 'Carta Organisasi',
+    shortTitle: 'Carta Organisasi',
+    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/>`
+};
+
+/**
+ * Bahagian carta (carta.html#...) bagi setiap tab sektor yang ada dalam carta
+ */
+const CHART_SECTION = {
+    'sektor-perancangan': 'sektor-perancangan',
+    'sektor-pembelajaran': 'sektor-pembelajaran',
+    'sektor-pengurusan-sekolah': 'sektor-pengurusan-sekolah',
+    'sektor-pembangunan-murid': 'sektor-pembangunan-murid',
+    'sektor-pentaksiran-peperiksaan': 'sektor-pentaksiran-dan-peperiksaan',
+    'sektor-psikologi-kaunseling': 'sektor-psikologi-dan-kaunseling',
+    'sektor-pengurusan': 'sektor-pengurusan'
+};
+
+/**
  * Inisialisasi halaman apabila DOM selesai dimuatkan
  */
 document.addEventListener('DOMContentLoaded', () => {
@@ -92,7 +116,10 @@ function renderNavigation() {
     mobileStrip.innerHTML = '';
     mobileDrawer.innerHTML = '';
 
-    SECTORS_DATA.forEach(sector => {
+    // Carta Organisasi diletakkan terus selepas Laman Utama
+    const navItems = SECTORS_DATA.flatMap(s => s.isHome ? [s, CHART_PAGE] : [s]);
+
+    navItems.forEach(sector => {
         const isActive = sector.id === activeTabId;
 
         // 1. Butang Sidebar Desktop
@@ -228,11 +255,52 @@ function renderActiveTab() {
     void container.offsetWidth; // trigger reflow
     container.classList.add('tab-animate');
 
-    if (sector.isHome) {
+    if (activeTabId === CHART_PAGE.id) {
+        container.innerHTML = buildChartContent();
+    } else if (sector.isHome) {
         container.innerHTML = buildHomeContent();
     } else {
         container.innerHTML = buildSectorContent(sector);
     }
+}
+
+/**
+ * Membina templat HTML bagi tab Carta Organisasi.
+ * ?sektor=<id tab sektor> membuka carta pada sektor itu sahaja.
+ */
+function buildChartContent() {
+    const wanted = new URLSearchParams(window.location.search).get('sektor');
+    const section = CHART_SECTION[wanted] || '';
+    const src = `carta.html${section ? '#' + section : ''}`;
+
+    return `
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 text-xs text-slate-500 mb-4">
+            <button onclick="switchTab('laman-utama')" class="hover:text-blue-700 font-medium">Laman Utama</button>
+            <span>/</span>
+            <span class="font-semibold text-slate-800">Carta Organisasi</span>
+        </div>
+
+        <!-- Banner -->
+        <section class="rounded-3xl bg-gradient-to-r from-navy-900 to-blue-800 text-white p-6 sm:p-8 shadow-lg mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="max-w-2xl">
+                    <span class="text-xs text-slate-200 font-medium">Pejabat Pendidikan Daerah Limbang</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">Carta Organisasi</h2>
+                    <p class="mt-2 text-sm text-slate-200 leading-relaxed">Kenali pegawai di setiap sektor dan unit PPD Limbang. Pilih satu sektor atau cari nama, jawatan dan unit untuk mengetahui pegawai yang boleh dihubungi.</p>
+                </div>
+                <a href="${src}" target="_blank" rel="noopener" class="shrink-0 w-full sm:w-auto px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+                    <span>Buka Skrin Penuh</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Carta (baca sahaja) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <iframe src="${src}" title="Carta Organisasi Pejabat Pendidikan Daerah Limbang" class="block w-full border-0" style="height: max(560px, calc(100vh - 180px));" loading="lazy"></iframe>
+        </section>
+    `;
 }
 
 /**
@@ -314,6 +382,9 @@ function buildHomeContent() {
                 <div class="mt-6 flex flex-wrap gap-3">
                     <button onclick="switchTab('sektor-pembelajaran')" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow transition-all">
                         Terokai Sektor Pembelajaran
+                    </button>
+                    <button onclick="switchTab('carta-organisasi')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-all">
+                        Lihat Carta Organisasi
                     </button>
                     <button onclick="openModal('aduan')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-all">
                         Hubungi Meja Bantuan
@@ -481,11 +552,17 @@ function buildSectorContent(sector) {
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${sector.title}</h2>
                     <p class="mt-2 text-sm text-slate-200 leading-relaxed">${sector.description}</p>
                 </div>
-                <div class="shrink-0">
+                <div class="shrink-0 flex flex-col gap-2">
                     <button onclick="openModal('aduan', '${sector.title}')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         <span>Hubungi Sektor Ini</span>
                     </button>
+                    ${CHART_SECTION[sector.id] ? `
+                        <a href="${pageUrl(CHART_PAGE.id)}?sektor=${sector.id}" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">${CHART_PAGE.icon}</svg>
+                            <span>Pegawai Sektor Ini</span>
+                        </a>
+                    ` : ''}
                 </div>
             </div>
         </section>
@@ -552,6 +629,9 @@ function handleSearch(query) {
     }
 
     const matches = [];
+    if (['carta organisasi', 'pegawai', 'kakitangan', 'staf'].some(k => (q.length >= 3 && k.includes(q)) || q.includes(k))) {
+        matches.push({ title: CHART_PAGE.title, sub: 'Senarai pegawai mengikut sektor dan unit', tabId: CHART_PAGE.id });
+    }
     SECTORS_DATA.forEach(s => {
         if (s.isHome) return;
         // Padanan nama sektor
@@ -720,7 +800,8 @@ function openUpdateModal(defaultType = 'pengumuman', defaultSectorId = null) {
     document.getElementById('upd-ann-date').value = `${now.getDate()} ${monthsShort[now.getMonth()]} ${now.getFullYear()}`;
 
     // Pilih sektor aktif secara automatik jika berada dalam tab sektor
-    const targetSector = defaultSectorId || (activeTabId !== 'laman-utama' ? activeTabId : 'sektor-perancangan');
+    const onSectorTab = SECTORS_DATA.some(s => s.id === activeTabId && !s.isHome);
+    const targetSector = defaultSectorId || (onSectorTab ? activeTabId : 'sektor-perancangan');
     document.getElementById('upd-sector-select').value = targetSector;
 
     switchUpdateFormType(defaultType);
