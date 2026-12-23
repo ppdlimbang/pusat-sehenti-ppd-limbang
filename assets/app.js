@@ -189,49 +189,103 @@ function switchTab(tabId) {
 }
 
 /**
- * Simpan log masuk dan data yang dikemaskini dalam sessionStorage supaya kekal
- * apabila bertukar halaman. Data hilang apabila tab pelayar ditutup.
+ * Log masuk menggunakan token GitHub (assets/github-store.js).
+ * Data portal disimpan dalam assets/data.js di repo; setiap perubahan ialah satu commit.
  */
-const SESSION_KEY = 'ppd-limbang-sesi';
 const TOAST_KEY = 'ppd-limbang-toast';
+const PORTAL_DATA_PATH = 'assets/data.js';
 
-let dataEdited = false;
-
-function saveSession(edited = false) {
-    dataEdited = dataEdited || edited;
-    try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-            isLoggedIn,
-            currentUser,
-            ...(dataEdited && {
-                stats: STATS_DATA,
-                announcements: ANNOUNCEMENTS,
-                sectors: SECTORS_DATA.filter(s => !s.isHome).map(s => ({ id: s.id, services: s.services, downloads: s.downloads }))
-            })
-        }));
-    } catch (err) {
-        // Abaikan jika pelayar menyekat storan
+function loadSession() {
+    const s = GH.session();
+    isLoggedIn = !!s;
+    currentUser = s ? s.login : '';
+    // Pegawai yang log masuk melihat data terkini dari repo, walaupun GitHub Pages belum siap dikemas kini
+    if (isLoggedIn) {
+        syncPortalData().then(renderActiveTab).catch(handleGitHubError);
     }
 }
 
-function loadSession() {
-    try {
-        const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY));
-        if (!saved) return;
-        isLoggedIn = saved.isLoggedIn;
-        currentUser = saved.currentUser;
-        // Tanpa perubahan oleh pentadbir, data.js kekal sebagai sumber data
-        if (!saved.sectors) return;
-        dataEdited = true;
-        Object.assign(STATS_DATA, saved.stats);
-        ANNOUNCEMENTS.splice(0, ANNOUNCEMENTS.length, ...saved.announcements);
-        saved.sectors.forEach(item => {
-            const sector = SECTORS_DATA.find(s => s.id === item.id);
-            if (sector) Object.assign(sector, { services: item.services, downloads: item.downloads });
-        });
-    } catch (err) {
-        // Abaikan jika storan disekat atau rosak
+/** Baca data.js dari teks fail tanpa mengubah data halaman */
+function parsePortalData(text) {
+    return new Function(`${text}\nreturn { SECTORS_DATA, ANNOUNCEMENTS, STATS_DATA };`)();
+}
+
+function serializePortalData(d) {
+    const json = v => JSON.stringify(v, null, 4);
+    return `/**
+ * DATA PUSAT SEHENTI PPD LIMBANG
+ * Fail ini dikemas kini melalui panel Kemaskini Data di portal (log masuk GitHub).
+ * Boleh juga disunting terus di GitHub: pastikan formatnya kekal sah.
+ */
+const SECTORS_DATA = ${json(d.SECTORS_DATA)};
+
+// Pengumuman Terkini untuk Laman Utama
+const ANNOUNCEMENTS = ${json(d.ANNOUNCEMENTS)};
+
+// Data statistik Laman Utama
+const STATS_DATA = ${json(d.STATS_DATA)};
+`;
+}
+
+/** Gantikan data halaman dengan data yang diberi */
+function applyPortalData(d) {
+    d.SECTORS_DATA.forEach(fresh => {
+        const sector = SECTORS_DATA.find(s => s.id === fresh.id);
+        if (sector) Object.assign(sector, fresh);
+    });
+    ANNOUNCEMENTS.splice(0, ANNOUNCEMENTS.length, ...d.ANNOUNCEMENTS);
+    Object.assign(STATS_DATA, d.STATS_DATA);
+}
+
+async function syncPortalData() {
+    const { text } = await GH.read(PORTAL_DATA_PATH);
+    applyPortalData(parsePortalData(text));
+}
+
+/**
+ * Simpan satu perubahan ke repo. mutate(data) mengubah salinan terkini data.js,
+ * jadi perubahan orang lain yang baru disimpan tidak tertimpa.
+ */
+let savingPortal = false;
+async function commitPortalChange(mutate, message) {
+    if (savingPortal) {
+        showToast('Simpanan sebelum ini masih berjalan. Sila tunggu sebentar.', 'info');
+        return false;
     }
+    savingPortal = true;
+    showToast('Menyimpan ke laman web…', 'info');
+    try {
+        for (let attempt = 0; ; attempt++) {
+            const { sha, text } = await GH.read(PORTAL_DATA_PATH);
+            const fresh = parsePortalData(text);
+            if (mutate(fresh) === false) throw Object.assign(new Error('Item ini sudah tiada. Mungkin telah dipadam oleh orang lain.'), { code: 'missing' });
+            try {
+                await GH.write(PORTAL_DATA_PATH, serializePortalData(fresh), sha, message);
+                applyPortalData(fresh);
+                showToast('Disimpan. Laman web awam akan dikemas kini dalam 1–2 minit.', 'success');
+                return true;
+            } catch (err) {
+                if (err.code === 'conflict' && attempt < 2) continue;
+                throw err;
+            }
+        }
+    } catch (err) {
+        handleGitHubError(err);
+        return false;
+    } finally {
+        savingPortal = false;
+    }
+}
+
+function handleGitHubError(err) {
+    if (err && err.code === 'bad_token') {
+        GH.logout();
+        isLoggedIn = false;
+        currentUser = '';
+        updateAuthUI();
+        renderActiveTab();
+    }
+    showToast((err && err.message) || 'Gagal menyimpan ke GitHub.', 'error');
 }
 
 function showPendingToast() {
@@ -297,9 +351,16 @@ function buildChartContent() {
             </div>
         </section>
 
-        <!-- Carta (baca sahaja) -->
+        ${isLoggedIn ? `
+            <div class="mb-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                <p class="text-sm font-semibold text-emerald-900">Mod sunting aktif (${currentUser}). Klik mana-mana kad dalam carta untuk menyunting, atau tekan Tambah. Tekan <strong>Simpan</strong> dalam carta untuk menyiarkan perubahan.</p>
+            </div>
+        ` : ''}
+
+        <!-- Carta: baca sahaja untuk pelawat, boleh disunting selepas log masuk -->
         <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-            <iframe src="${src}" title="Carta Organisasi Pejabat Pendidikan Daerah Limbang" class="block w-full border-0" style="height: max(560px, calc(100vh - 180px));" loading="lazy"></iframe>
+            <iframe data-carta src="${src}" title="Carta Organisasi Pejabat Pendidikan Daerah Limbang" class="block w-full border-0" style="height: max(560px, calc(100vh - 180px));" loading="lazy"></iframe>
         </section>
     `;
 }
@@ -357,11 +418,16 @@ function buildHomeContent() {
         <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <p class="text-sm font-semibold text-emerald-900">Mod Kemaskini Aktif (${currentUser}) — Anda boleh menambah atau memadam data portal.</p>
+                <p class="text-sm font-semibold text-emerald-900">Mod Kemaskini Aktif (${currentUser}) — Perubahan disimpan terus ke laman web dan dipaparkan kepada awam dalam 1–2 minit.</p>
             </div>
-            <button onclick="openUpdateModal('pengumuman')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
-                + Tambah / Kemaskini Data
-            </button>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchTab('carta-organisasi')" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shadow-sm transition-colors">
+                    Sunting Carta Organisasi
+                </button>
+                <button onclick="openUpdateModal('pengumuman')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
+                    + Tambah / Kemaskini Data
+                </button>
+            </div>
         </div>
     ` : '';
 
@@ -729,7 +795,7 @@ function handleFormSubmit(event) {
 function openLoginModal() {
     document.getElementById('login-error').classList.add('hidden');
     document.getElementById('login-modal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('login-username').focus(), 100);
+    setTimeout(() => document.getElementById('login-token').focus(), 100);
 }
 
 function closeLoginModal() {
@@ -737,29 +803,46 @@ function closeLoginModal() {
     document.getElementById('login-form').reset();
 }
 
-function handleLoginSubmit(event) {
+async function handleLoginSubmit(event) {
     event.preventDefault();
-    const username = document.getElementById('login-username').value.trim();
-    const password = document.getElementById('login-password').value.trim();
-
-    // Pengesahan demo untuk akses pentadbir / pegawai PPD
-    if ((username.toLowerCase() === 'admin' && password === 'ppd123') || (username.length >= 3 && password === 'ppd123')) {
+    const errorBox = document.getElementById('login-error');
+    const submitBtn = document.getElementById('login-submit');
+    errorBox.classList.add('hidden');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Menyemak…';
+    try {
+        const s = await GH.login(document.getElementById('login-token').value);
         isLoggedIn = true;
-        currentUser = username;
-        saveSession();
+        currentUser = s.login;
         closeLoginModal();
         updateAuthUI();
+        await syncPortalData().catch(handleGitHubError);
         renderActiveTab();
-        showToast(`Selamat datang, ${currentUser}! Mod kemaskini data diaktifkan.`, 'success');
-    } else {
-        document.getElementById('login-error').classList.remove('hidden');
+        showToast(`Selamat datang, ${s.name}! Perubahan anda akan disimpan terus ke laman web.`, 'success');
+    } catch (err) {
+        errorBox.textContent = err.message || 'Log masuk gagal. Sila cuba lagi.';
+        errorBox.classList.remove('hidden');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Log Masuk';
     }
 }
 
 function logoutUser() {
+    // Carta organisasi dalam iframe mungkin ada perubahan yang belum disimpan
+    const chartFrame = document.querySelector('iframe[data-carta]');
+    try {
+        if (chartFrame && chartFrame.contentWindow.cartaHasUnsavedChanges &&
+            chartFrame.contentWindow.cartaHasUnsavedChanges() &&
+            !confirm('Perubahan carta organisasi belum disimpan dan akan hilang. Log keluar juga?')) {
+            return;
+        }
+    } catch (err) {
+        // Abaikan jika iframe tidak boleh dibaca
+    }
+    GH.logout();
     isLoggedIn = false;
     currentUser = '';
-    saveSession();
     updateAuthUI();
     renderActiveTab();
     showToast('Anda telah berjaya log keluar.', 'info');
@@ -833,11 +916,14 @@ function switchUpdateFormType(type) {
     document.getElementById('upd-sector-group').classList.toggle('hidden', type === 'statistik');
 }
 
-function handleUpdateDataSubmit(event) {
+async function handleUpdateDataSubmit(event) {
     event.preventDefault();
     const type = document.getElementById('upd-type').value;
     const sectorId = document.getElementById('upd-sector-select').value;
     const sectorObj = SECTORS_DATA.find(s => s.id === sectorId);
+    const submitBtn = event.submitter || document.querySelector('#update-data-form button[type="submit"]');
+
+    let mutate, message, afterTab;
 
     if (type === 'pengumuman') {
         const title = document.getElementById('upd-ann-title').value.trim();
@@ -847,18 +933,11 @@ function handleUpdateDataSubmit(event) {
             showToast('Sila lengkapkan tajuk dan ringkasan hebahan.', 'info');
             return;
         }
-        ANNOUNCEMENTS.unshift({
-            date,
-            sector: sectorObj ? sectorObj.title : 'PPD Limbang',
-            tabId: sectorId,
-            title,
-            summary
-        });
-        saveSession(true);
-        closeUpdateModal();
-        switchTab('laman-utama');
-        showToast('Hebahan baharu berjaya dimasukkan!', 'success');
-    } 
+        const item = { date, sector: sectorObj ? sectorObj.title : 'PPD Limbang', tabId: sectorId, title, summary };
+        mutate = d => { d.ANNOUNCEMENTS.unshift(item); };
+        message = `Tambah hebahan: ${title}`;
+        afterTab = 'laman-utama';
+    }
     else if (type === 'perkhidmatan') {
         const name = document.getElementById('upd-srv-name').value.trim();
         const tag = document.getElementById('upd-srv-tag').value.trim() || 'Baharu';
@@ -868,14 +947,15 @@ function handleUpdateDataSubmit(event) {
             showToast('Sila lengkapkan nama perkhidmatan dan penerangan.', 'info');
             return;
         }
-        if (sectorObj) {
-            sectorObj.services.unshift({ name, desc, tag, url });
-        }
-        saveSession(true);
-        closeUpdateModal();
-        switchTab(sectorId);
-        showToast(`Perkhidmatan baharu ditambah ke ${sectorObj.title}!`, 'success');
-    } 
+        if (!sectorObj) return;
+        mutate = d => {
+            const s = d.SECTORS_DATA.find(x => x.id === sectorId);
+            if (!s) return false;
+            s.services.unshift({ name, desc, tag, url });
+        };
+        message = `Tambah perkhidmatan di ${sectorObj.title}: ${name}`;
+        afterTab = sectorId;
+    }
     else if (type === 'dokumen') {
         const title = document.getElementById('upd-doc-title').value.trim();
         const size = document.getElementById('upd-doc-size').value.trim() || 'Dokumen Rasmi • PDF';
@@ -883,50 +963,78 @@ function handleUpdateDataSubmit(event) {
             showToast('Sila masukkan tajuk dokumen.', 'info');
             return;
         }
-        if (sectorObj) {
-            sectorObj.downloads.unshift({ title, size });
-        }
-        saveSession(true);
-        closeUpdateModal();
-        switchTab(sectorId);
-        showToast(`Dokumen baharu ditambah ke ${sectorObj.title}!`, 'success');
-    } 
+        if (!sectorObj) return;
+        mutate = d => {
+            const s = d.SECTORS_DATA.find(x => x.id === sectorId);
+            if (!s) return false;
+            s.downloads.unshift({ title, size });
+        };
+        message = `Tambah dokumen di ${sectorObj.title}: ${title}`;
+        afterTab = sectorId;
+    }
     else if (type === 'statistik') {
-        STATS_DATA.sekolahRendah = parseInt(document.getElementById('upd-stat-sr').value, 10) || 0;
-        STATS_DATA.sekolahMenengah = parseInt(document.getElementById('upd-stat-sm').value, 10) || 0;
-        STATS_DATA.sektorUnit = parseInt(document.getElementById('upd-stat-sektor').value, 10) || 8;
-        saveSession(true);
-        closeUpdateModal();
-        switchTab('laman-utama');
-        showToast('Statistik daerah berjaya dikemaskini!', 'success');
+        const stats = {
+            sekolahRendah: parseInt(document.getElementById('upd-stat-sr').value, 10) || 0,
+            sekolahMenengah: parseInt(document.getElementById('upd-stat-sm').value, 10) || 0,
+            sektorUnit: parseInt(document.getElementById('upd-stat-sektor').value, 10) || 8
+        };
+        mutate = d => { Object.assign(d.STATS_DATA, stats); };
+        message = 'Kemas kini statistik daerah';
+        afterTab = 'laman-utama';
     }
-}
+    else {
+        return;
+    }
 
-function deleteAnnouncement(index) {
-    ANNOUNCEMENTS.splice(index, 1);
-    saveSession(true);
-    renderActiveTab();
-    showToast('Hebahan telah dipadam.', 'info');
-}
+    if (submitBtn) submitBtn.disabled = true;
+    const saved = await commitPortalChange(mutate, message);
+    if (submitBtn) submitBtn.disabled = false;
+    if (!saved) return;
 
-function deleteService(sectorId, index) {
-    const sectorObj = SECTORS_DATA.find(s => s.id === sectorId);
-    if (sectorObj) {
-        sectorObj.services.splice(index, 1);
-        saveSession(true);
+    closeUpdateModal();
+    if (afterTab === activeTabId) {
         renderActiveTab();
-        showToast('Perkhidmatan telah dipadam.', 'info');
+    } else {
+        // Halaman seterusnya membaca data terkini dari repo kerana pegawai sedang log masuk
+        switchTab(afterTab);
     }
 }
 
-function deleteDownload(sectorId, index) {
+async function deleteAnnouncement(index) {
+    const item = ANNOUNCEMENTS[index];
+    if (!item || !confirm(`Padam hebahan "${item.title}" dari laman web?`)) return;
+    const saved = await commitPortalChange(d => {
+        const i = d.ANNOUNCEMENTS.findIndex(a => a.title === item.title && a.date === item.date);
+        if (i < 0) return false;
+        d.ANNOUNCEMENTS.splice(i, 1);
+    }, `Padam hebahan: ${item.title}`);
+    if (saved) renderActiveTab();
+}
+
+async function deleteService(sectorId, index) {
     const sectorObj = SECTORS_DATA.find(s => s.id === sectorId);
-    if (sectorObj) {
-        sectorObj.downloads.splice(index, 1);
-        saveSession(true);
-        renderActiveTab();
-        showToast('Dokumen telah dipadam.', 'info');
-    }
+    const item = sectorObj && sectorObj.services[index];
+    if (!item || !confirm(`Padam perkhidmatan "${item.name}" dari laman web?`)) return;
+    const saved = await commitPortalChange(d => {
+        const s = d.SECTORS_DATA.find(x => x.id === sectorId);
+        const i = s ? s.services.findIndex(x => x.name === item.name) : -1;
+        if (i < 0) return false;
+        s.services.splice(i, 1);
+    }, `Padam perkhidmatan di ${sectorObj.title}: ${item.name}`);
+    if (saved) renderActiveTab();
+}
+
+async function deleteDownload(sectorId, index) {
+    const sectorObj = SECTORS_DATA.find(s => s.id === sectorId);
+    const item = sectorObj && sectorObj.downloads[index];
+    if (!item || !confirm(`Padam dokumen "${item.title}" dari laman web?`)) return;
+    const saved = await commitPortalChange(d => {
+        const s = d.SECTORS_DATA.find(x => x.id === sectorId);
+        const i = s ? s.downloads.findIndex(x => x.title === item.title) : -1;
+        if (i < 0) return false;
+        s.downloads.splice(i, 1);
+    }, `Padam dokumen di ${sectorObj.title}: ${item.title}`);
+    if (saved) renderActiveTab();
 }
 
 /**
@@ -964,12 +1072,16 @@ function showToast(message, type = 'success') {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     
-    const bgClass = type === 'success' ? 'bg-navy-900 border-gold-500' : 'bg-blue-800 border-blue-400';
+    const bgClass = type === 'success' ? 'bg-navy-900 border-gold-500'
+        : type === 'error' ? 'bg-rose-700 border-rose-300'
+        : 'bg-blue-800 border-blue-400';
     toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl border-l-4 text-sm font-medium flex items-center gap-3 pointer-events-auto tab-animate max-w-sm`;
+    if (type === 'error') toast.setAttribute('role', 'alert');
     toast.innerHTML = `
         <svg class="w-5 h-5 text-gold-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>${message}</span>
+        <span></span>
     `;
+    toast.querySelector('span').textContent = message;
 
     container.appendChild(toast);
 
@@ -977,7 +1089,7 @@ function showToast(message, type = 'success') {
         toast.style.opacity = '0';
         toast.style.transition = 'opacity 0.3s ease';
         setTimeout(() => toast.remove(), 300);
-    }, 3500);
+    }, type === 'error' ? 7000 : 3500);
 }
 
 // Butang Kembali boleh memulihkan halaman lama daripada cache; muat semula supaya data terkini

@@ -10,6 +10,7 @@
 /* Paparan baca sahaja. Data pegawai: assets/carta-data.js */
 :root{color-scheme:light;--bg:#ffffff;--dot:#e4e7ef;--ink:#141a29;--muted:#5a6377;--card:#ffffff;--rule:#e1e4eb;--line:#b9c1d1;--blue:#1f4fd8;--blued:#173da8;--tint:#edf2ff;--tink:#1f4fd8;--gold:#f5b700;--red:#e0483a;--field:#ffffff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 #root{display:flex;flex-direction:column;min-height:100%}
@@ -86,10 +87,32 @@ main{flex:1;display:flex;flex-direction:column}
 .gr{margin-top:8px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--tint);color:var(--tink)}
 .lead .gr{background:var(--gold);color:#2a2000}
 #empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover:not(:disabled){background:var(--blued)}
+#status{font-size:13px;color:var(--muted);width:100%;text-align:right;margin-top:-4px}
+#status:empty{display:none}
+#status.warn{color:#b45309;font-weight:600}
+#status.err{color:var(--red);font-weight:600}
+.editing .card{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.editing .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgb(16 24 40/.06),0 12px 24px rgb(16 24 40/.1)}
+dialog{border:0;border-radius:18px;padding:0;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgb(10 16 30/.35)}
+dialog::backdrop{background:rgb(12 18 34/.5)}
+dialog form{padding:24px;display:grid;gap:14px}
+dialog h3{margin:0 0 2px;font-weight:800;font-size:21px;line-height:1.15}
+dialog label{display:grid;gap:6px;font-size:14px;font-weight:600}
+dialog input[type=text],dialog select{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--field);color:var(--ink);padding:0 12px;font-size:16px;font-weight:400}
+dialog input[type=text]:focus,dialog select:focus{border-color:var(--blue);outline:3px solid color-mix(in srgb,var(--blue) 20%,transparent);outline-offset:0}
+.dbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.dbtn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dbtn.del{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.dbtn.del.arm{background:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.row span{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:13px;color:var(--muted);margin:-6px 0 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141a29;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);z-index:9}
 #toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:760px){#vSel{flex:1 1 100%;max-width:none;order:8}.find,#q{width:100%}.find{order:9}.tb{width:100%}.btn .t{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.editing .card:hover{transform:none}}
+@media(max-width:760px){#vSel{flex:1 1 100%;max-width:none;order:8}.find,#q{width:100%}.find{order:9}.tb{width:100%}.btn .t{display:none}#status{text-align:left}}
 </style>
 </head>
 <body>
@@ -101,7 +124,10 @@ main{flex:1;display:flex;flex-direction:column}
     <label class="find"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cari nama, jawatan, unit" aria-label="Cari pegawai"></label>
     <div class="zoom"><button class="btn sq" id="bOut" type="button" aria-label="Zum keluar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span id="zl">100%</span><button class="btn sq" id="bIn" type="button" aria-label="Zum masuk"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <button class="btn" id="bPng" type="button" aria-label="Muat turun carta sebagai gambar PNG"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="t">PNG</span></button>
+    <button class="btn" id="bAdd" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="t">Tambah</span></button>
+    <button class="btn pri" id="bSave" type="button" hidden disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span>Simpan</span></button>
   </div>
+  <div id="status" role="status"></div>
 </header>
 <main>
   <hgroup id="hg"><h2 id="tTitle"></h2><p id="tSub"></p><p id="tStat"></p></hgroup>
@@ -111,14 +137,36 @@ main{flex:1;display:flex;flex-direction:column}
     </div>
   </div>
 </main>
+<dialog id="dEdit">
+  <form id="fEdit" method="dialog">
+    <h3 id="eHead">Sunting pegawai</h3>
+    <label>Sektor / unit (pilihan)<input type="text" id="eUnit" autocomplete="off" placeholder="cth. Sektor Pengurusan"></label>
+    <p class="hint">Untuk kad sektor atau unit sahaja, biarkan nama kosong. Tulis "Kosong" pada nama untuk jawatan kosong.</p>
+    <label>Nama<input type="text" id="eName" autocomplete="off"></label>
+    <label>Jawatan<input type="text" id="ePost" autocomplete="off"></label>
+    <label>Gred<input type="text" id="eGrade" autocomplete="off" placeholder="cth. N41"></label>
+    <label>Lapor kepada<select id="eParent"></select></label>
+    <div class="row" id="eOrder"><span><button class="dbtn" type="button" id="eLeft">← Alih ke kiri</button><button class="dbtn" type="button" id="eRight">Alih ke kanan →</button></span></div>
+    <div class="row">
+      <span><button class="dbtn del" type="button" id="eDel">Padam</button><button class="dbtn" type="button" id="eChild">+ Bawahan</button></span>
+      <span><button class="dbtn" type="button" id="eCancel">Batal</button><button class="dbtn pri" type="submit">Guna</button></span>
+    </div>
+    <p class="hint">Perubahan hanya disiarkan selepas anda menekan Simpan di bahagian atas carta.</p>
+  </form>
+</dialog>
 <div id="toast" role="status"></div>
 </div>
+<script src="assets/github-store.js"></script>
 <script src="assets/carta-data.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
-const S=window.CARTA_DATA||{title:'',sub:'',people:[]};
+let S=window.CARTA_DATA||{title:'',sub:'',people:[]};
 let zoom=1,view='';
+/* mod sunting (selepas log masuk GitHub di portal) */
+const PATH='assets/carta-data.js';
+let editing=false,sha=null,dirty=false,saving=false,editId=null,newParent=null;
+window.cartaHasUnsavedChanges=()=>dirty;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const colors=['#2f7d6a','#c8553d','#3d6fb6','#8a5a9e','#b7832f','#1f8a9b','#6b7f2a'];
 const initials=n=>String(n||'?').replace(/^(dato'?\s*sri|dato'?|datin|datuk|tan sri|encik|puan|cik|tuan|ustaz|ustazah|haji|hajah|dr\.?|ir\.?|ts\.?)\s+/i,'').split(/\s+/).filter(w=>!/^(bin|binti|a\/l|a\/p)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -131,13 +179,14 @@ const byId=id=>S.people.find(p=>p.id===id);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
 const isVac=p=>/^\(?\s*kosong\s*\)?$/i.test(p.name||'');
 const isGrp=p=>!p.name&&!!p.unit;
-const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 function branch(p,depth){
   const k=kids(p.id),col=k.length&&k.every(c=>!kids(c.id).length);
   const cls='card'+(depth===0?' lead':'')+(isGrp(p)?' grp':'')+(isGrp(p)&&(depth===1||/^sektor\b/i.test(p.unit))?' sec':'')+(isVac(p)?' vac':'');
   const inner=isGrp(p)?`<span class="unit">${esc(p.unit)}</span>`:`${p.unit?`<span class="unit">${esc(p.unit)}</span>`:''}<span class="ph" style="background:${tint(p.id)}">${isVac(p)?'?':face(p)}</span><b>${esc(isVac(p)?'Jawatan kosong':(p.name||'Nama akan dikemas kini'))}</b><span class="post">${esc(p.post)}</span>${p.grade?`<span class="gr">${esc(gLabel(p.grade))}</span>`:''}`;
-  return `<li><div class="node"><div class="${cls}" data-id="${esc(p.id)}">${inner}</div></div>${k.length?`<ul${col?' class="col"':''}>${k.map(c=>branch(c,depth+1)).join('')}</ul>`:''}</li>`;
+  const act=editing?` tabindex="0" role="button" aria-label="Sunting ${esc(p.name||p.unit||p.post)}"`:'';
+  return `<li><div class="node"><div class="${cls}" data-id="${esc(p.id)}"${act}>${inner}</div></div>${k.length?`<ul${col?' class="col"':''}>${k.map(c=>branch(c,depth+1)).join('')}</ul>`:''}</li>`;
 }
 function roots(){return S.people.filter(p=>!p.parent||!byId(p.parent))}
 function sectors(){return roots().flatMap(r=>kids(r.id))}
@@ -197,7 +246,131 @@ $('bPng').addEventListener('click',async()=>{
   b.disabled=false;bt.textContent='PNG';
 });
 
+/* ---------- mod sunting ---------- */
+function setStatus(m,kind=''){const s=$('status');s.textContent=m;s.className=kind}
+function parseCarta(text){
+  const w={};new Function('window',text)(w);
+  const d=w.CARTA_DATA;
+  if(!d||!Array.isArray(d.people))throw new Error('Format fail carta-data.js tidak sah.');
+  return d;
+}
+function serializeCarta(){
+  const line=p=>'    '+JSON.stringify({id:p.id,parent:p.parent||null,unit:p.unit||'',name:p.name||'',post:p.post||'',grade:p.grade||'',photo:p.photo||''});
+  return `/**
+ * DATA CARTA ORGANISASI PPD LIMBANG
+ * Dipaparkan oleh carta.html (tab Carta Organisasi).
+ * Dikemas kini melalui mod sunting carta di portal (log masuk GitHub).
+ *
+ * Cara mengemas kini terus di GitHub:
+ *  - parent : id kad yang dilapor kepada (null untuk ketua jabatan)
+ *  - unit   : nama sektor atau unit. Untuk kad sektor / unit sahaja, biarkan name kosong.
+ *  - name   : tulis "Kosong" untuk jawatan kosong.
+ *  - Susunan dalam senarai ini ialah susunan kiri ke kanan dalam carta.
+ */
+window.CARTA_DATA = {
+  title: ${JSON.stringify(S.title||'')},
+  sub: ${JSON.stringify(S.sub||'')},
+  people: [
+${S.people.map(line).join(',\n')}
+  ]
+};
+`;
+}
+function stopEditing(msg){
+  editing=false;dirty=false;document.body.classList.remove('editing');
+  $('bAdd').hidden=$('bSave').hidden=true;
+  setStatus(msg||'',msg?'err':'');render();
+}
+async function loadLatest(){
+  const f=await GH.read(PATH);
+  S=parseCarta(f.text);sha=f.sha;dirty=false;$('bSave').disabled=true;
+  readHash();fillSel();fit();
+}
+async function startEditing(){
+  if(typeof GH==='undefined'||!GH.session())return;
+  editing=true;document.body.classList.add('editing');
+  $('bAdd').hidden=$('bSave').hidden=false;
+  setStatus('Memuatkan carta terkini…');
+  try{await loadLatest();setStatus('Mod sunting · '+GH.session().login+' · klik kad untuk sunting')}
+  catch(e){if(e.code==='bad_token')GH.logout();stopEditing(e.message)}
+}
+function changed(){
+  dirty=true;$('bSave').disabled=false;
+  setStatus('Ada perubahan belum disimpan. Tekan Simpan untuk menyiarkannya.','warn');
+  if(view&&!byId(view))view='';
+  fillSel();render();
+}
+async function save(){
+  if(!dirty||saving)return;
+  saving=true;$('bSave').disabled=true;setStatus('Menyimpan…');
+  try{
+    sha=await GH.write(PATH,serializeCarta(),sha,'Kemas kini carta organisasi');
+    dirty=false;
+    setStatus('Disimpan. Laman web awam akan dikemas kini dalam 1–2 minit.');
+    toast('Carta organisasi disimpan');
+  }catch(e){
+    if(e.code==='conflict'){
+      saving=false;
+      if(confirm('Carta ini baru diubah oleh orang lain sejak anda mula menyunting.\n\nOK: simpan versi anda dan timpa perubahan mereka.\nBatal: buang perubahan anda dan muat semula versi terkini.')){
+        try{sha=(await GH.read(PATH)).sha;return await save()}catch(e2){setStatus(e2.message,'err')}
+      }else{
+        try{await loadLatest();setStatus('Versi terkini dimuatkan.')}catch(e2){setStatus(e2.message,'err')}
+      }
+    }else{
+      if(e.code==='bad_token'){GH.logout();stopEditing(e.message);return}
+      setStatus(e.message||'Gagal menyimpan.','err');toast('Gagal menyimpan');
+    }
+  }finally{
+    saving=false;$('bSave').disabled=!dirty;
+  }
+}
+function openEdit(id,parent){
+  editId=id;newParent=parent;
+  const p=id?byId(id):{unit:'',name:'',post:'',grade:'',parent:parent||null};
+  $('eHead').textContent=id?(isGrp(p)?'Sunting sektor / unit':'Sunting pegawai'):'Kad baharu';
+  $('eUnit').value=p.unit||'';$('eName').value=p.name||'';$('ePost').value=p.post||'';$('eGrade').value=p.grade||'';
+  const bad=id?descendants(id):new Set();
+  $('eParent').innerHTML='<option value="">— Tiada (paling atas) —</option>'+S.people.filter(x=>!bad.has(x.id)).map(x=>`<option value="${esc(x.id)}">${esc([x.unit,x.name,x.post].filter(Boolean).join(' · '))}</option>`).join('');
+  $('eParent').value=p.parent||'';
+  $('eDel').hidden=$('eChild').hidden=$('eOrder').hidden=!id;
+  $('eDel').classList.remove('arm');$('eDel').textContent='Padam';
+  $('dEdit').showModal();$('eName').focus();
+}
+$('fEdit').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('eName').value.trim(),unit=$('eUnit').value.trim(),post=$('ePost').value.trim();
+  if(!name&&!unit&&!post){$('eName').focus();return toast('Isi nama, jawatan, atau nama sektor / unit')}
+  const v={unit,name,post,grade:$('eGrade').value.trim(),parent:$('eParent').value||null};
+  if(editId)Object.assign(byId(editId),v);
+  else S.people.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),photo:'',...v});
+  $('dEdit').close();changed();toast(editId?'Kad dikemas kini':'Kad ditambah');
+});
+$('eCancel').addEventListener('click',()=>$('dEdit').close());
+$('eChild').addEventListener('click',()=>{const id=editId;$('dEdit').close();openEdit(null,id)});
+$('eDel').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Sahkan padam';return}
+  const p=byId(editId);
+  S.people.forEach(x=>{if(x.parent===p.id)x.parent=p.parent});
+  S.people=S.people.filter(x=>x.id!==p.id);
+  $('dEdit').close();changed();toast('Kad dipadam. Bawahannya kini melapor ke peringkat atas.');
+});
+function move(dir){
+  const p=byId(editId);
+  const list=p.parent?kids(p.parent):roots(),i=list.indexOf(p),o=list[i+dir];
+  if(!o)return toast(dir<0?'Sudah paling kiri':'Sudah paling kanan');
+  const a=S.people.indexOf(p),b=S.people.indexOf(o);S.people[a]=o;S.people[b]=p;changed();
+}
+$('eLeft').addEventListener('click',()=>move(-1));
+$('eRight').addEventListener('click',()=>move(1));
+$('tree').addEventListener('click',e=>{if(!editing)return;const c=e.target.closest('.card');if(c)openEdit(c.dataset.id)});
+$('tree').addEventListener('keydown',e=>{if(!editing||(e.key!=='Enter'&&e.key!==' '))return;const c=e.target.closest('.card');if(c){e.preventDefault();openEdit(c.dataset.id)}});
+$('bAdd').addEventListener('click',()=>{const r=roots()[0];openEdit(null,view||(r?r.id:null))});
+$('bSave').addEventListener('click',save);
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
 readHash();fillSel();fit();
+startEditing();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(zoom!==1||$('tree').scrollWidth>$('view').clientWidth)fit()});
 }
 </script>
