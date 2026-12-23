@@ -17,7 +17,6 @@ window.CARTA_DATA = {
   sub: "Carta organisasi · Disember 2026",
   people: [
     {"id":"r","parent":null,"unit":"","name":"Siti Mariam Binti Salleh","post":"Pegawai Pendidikan Daerah","grade":"DG13/DG14 (KUJ)","photo":""},
-    {"id":"s1","parent":"r","unit":"Sektor Pengurusan","name":"Roznisa Binti Sapar","post":"PPT","grade":"N7","photo":""},
     {"id":"u11","parent":"s1","unit":"Unit Kewangan, Infrastruktur dan Perolehan","name":"","post":"","grade":"","photo":""},
     {"id":"k1","parent":"u11","unit":"","name":"Norrina Binti Nordani","post":"PPT","grade":"N6","photo":""},
     {"id":"k2","parent":"u11","unit":"","name":"Kosong","post":"PPT","grade":"N5","photo":""},
@@ -89,6 +88,7 @@ window.CARTA_DATA = {
     {"id":"s7","parent":"r","unit":"Sektor Pentaksiran dan Peperiksaan","name":"","post":"","grade":"","photo":""},
     {"id":"q1","parent":"s7","unit":"","name":"Serau Anak Bangit","post":"Pen. Peg. PD, PPP","grade":"DG10/DG12 (KUJ)","photo":""},
     {"id":"q2","parent":"s7","unit":"","name":"Padrick Anak Elli","post":"Pen. Peg. PD, PPP","grade":"DG10/DG12 (KUJ)","photo":""},
+    {"id":"s1","parent":"r","unit":"Sektor Pengurusan","name":"Roznisa Binti Sapar","post":"PPT","grade":"N7","photo":""},
     {"id":"s8","parent":"r","unit":"Pasukan Teknikal ICT Sekolah (PTIS)","name":"","post":"","grade":"","photo":""},
     {"id":"c1","parent":"s8","unit":"","name":"","post":"Penyelaras","grade":"","photo":""}
   ]
