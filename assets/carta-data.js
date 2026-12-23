@@ -2,6 +2,10 @@
  * DATA CARTA ORGANISASI PPD LIMBANG
  * Dipaparkan oleh carta.html (tab Carta Organisasi).
  *
+ * PENTING: carta yang disunting di laman web disimpan di Supabase (baris "carta").
+ * Fail ini hanya carta asal: dipaparkan sebelum data Supabase dimuatkan, dan jika
+ * Supabase belum diisi atau tidak dapat dihubungi.
+ *
  * Cara mengemas kini:
  *  - parent : id kad yang dilapor kepada (null untuk ketua jabatan)
  *  - unit   : nama sektor atau unit. Untuk kad sektor / unit sahaja, biarkan name kosong.

@@ -204,42 +204,31 @@ function switchTab(tabId) {
 }
 
 /**
- * Log masuk menggunakan token GitHub (assets/github-store.js).
- * Data portal disimpan dalam assets/data.js di repo; setiap perubahan ialah satu commit.
+ * Data portal disimpan di Supabase (assets/supabase-store.js), baris 'portal'.
+ * assets/data.js ialah salinan asal: dipaparkan dahulu, dan digunakan jika
+ * pangkalan data belum diisi atau tidak dapat dihubungi.
  */
 const TOAST_KEY = 'ppd-limbang-toast';
-const PORTAL_DATA_PATH = 'assets/data.js';
+const PORTAL_KEY = 'portal';
 
 function loadSession() {
-    const s = GH.session();
+    const s = DB.session();
     isLoggedIn = !!s;
-    currentUser = s ? s.login : '';
-    // Pegawai yang log masuk melihat data terkini dari repo, walaupun GitHub Pages belum siap dikemas kini
-    if (isLoggedIn) {
-        syncPortalData().then(renderActiveTab).catch(handleGitHubError);
+    currentUser = s ? s.email : '';
+    if (DB.configured()) {
+        syncPortalData()
+            .then(changed => { if (changed) renderActiveTab(); })
+            .catch(err => { if (isLoggedIn) handleSaveError(err); });
     }
 }
 
-/** Baca data.js dari teks fail tanpa mengubah data halaman */
-function parsePortalData(text) {
-    return new Function(`${text}\nreturn { SECTORS_DATA, ANNOUNCEMENTS, STATS_DATA };`)();
+/** Salinan data yang sedang dipaparkan */
+function currentPortalData() {
+    return JSON.parse(JSON.stringify({ SECTORS_DATA, ANNOUNCEMENTS, STATS_DATA }));
 }
 
-function serializePortalData(d) {
-    const json = v => JSON.stringify(v, null, 4);
-    return `/**
- * DATA PUSAT SEHENTI PPD LIMBANG
- * Fail ini dikemas kini melalui panel Kemaskini Data di portal (log masuk GitHub).
- * Boleh juga disunting terus di GitHub: pastikan formatnya kekal sah.
- */
-const SECTORS_DATA = ${json(d.SECTORS_DATA)};
-
-// Pengumuman Terkini untuk Laman Utama
-const ANNOUNCEMENTS = ${json(d.ANNOUNCEMENTS)};
-
-// Data statistik Laman Utama
-const STATS_DATA = ${json(d.STATS_DATA)};
-`;
+function isPortalData(d) {
+    return !!d && Array.isArray(d.SECTORS_DATA) && Array.isArray(d.ANNOUNCEMENTS) && !!d.STATS_DATA && typeof d.STATS_DATA === 'object';
 }
 
 /** Gantikan data halaman dengan data yang diberi */
@@ -252,32 +241,36 @@ function applyPortalData(d) {
     Object.assign(STATS_DATA, d.STATS_DATA);
 }
 
+/** Muat data terkini dari pangkalan data. Kembalikan true jika paparan berubah. */
 async function syncPortalData() {
-    const { text } = await GH.read(PORTAL_DATA_PATH);
-    applyPortalData(parsePortalData(text));
+    const { data } = await DB.read(PORTAL_KEY);
+    if (!isPortalData(data)) return false;
+    const before = JSON.stringify(currentPortalData());
+    applyPortalData(data);
+    return JSON.stringify(currentPortalData()) !== before;
 }
 
 /**
- * Simpan satu perubahan ke repo. mutate(data) mengubah salinan terkini data.js,
+ * Simpan satu perubahan. mutate(data) mengubah salinan terkini dari pangkalan data,
  * jadi perubahan orang lain yang baru disimpan tidak tertimpa.
  */
 let savingPortal = false;
-async function commitPortalChange(mutate, message) {
+async function commitPortalChange(mutate) {
     if (savingPortal) {
         showToast('Simpanan sebelum ini masih berjalan. Sila tunggu sebentar.', 'info');
         return false;
     }
     savingPortal = true;
-    showToast('Menyimpan ke laman web…', 'info');
+    showToast('Menyimpan…', 'info');
     try {
         for (let attempt = 0; ; attempt++) {
-            const { sha, text } = await GH.read(PORTAL_DATA_PATH);
-            const fresh = parsePortalData(text);
+            const { version, data } = await DB.read(PORTAL_KEY);
+            const fresh = isPortalData(data) ? data : currentPortalData();
             if (mutate(fresh) === false) throw Object.assign(new Error('Item ini sudah tiada. Mungkin telah dipadam oleh orang lain.'), { code: 'missing' });
             try {
-                await GH.write(PORTAL_DATA_PATH, serializePortalData(fresh), sha, message);
+                await DB.write(PORTAL_KEY, fresh, version);
                 applyPortalData(fresh);
-                showToast('Disimpan. Laman web awam akan dikemas kini dalam 1–2 minit.', 'success');
+                showToast('Disimpan. Perubahan kini dipaparkan di laman web.', 'success');
                 return true;
             } catch (err) {
                 if (err.code === 'conflict' && attempt < 2) continue;
@@ -285,22 +278,22 @@ async function commitPortalChange(mutate, message) {
             }
         }
     } catch (err) {
-        handleGitHubError(err);
+        handleSaveError(err);
         return false;
     } finally {
         savingPortal = false;
     }
 }
 
-function handleGitHubError(err) {
-    if (err && err.code === 'bad_token') {
-        GH.logout();
+function handleSaveError(err) {
+    if (err && (err.code === 'bad_token' || err.code === 'not_logged_in')) {
+        DB.logout();
         isLoggedIn = false;
         currentUser = '';
         updateAuthUI();
         renderActiveTab();
     }
-    showToast((err && err.message) || 'Gagal menyimpan ke GitHub.', 'error');
+    showToast((err && err.message) || 'Gagal menyimpan.', 'error');
 }
 
 function showPendingToast() {
@@ -385,7 +378,7 @@ function buildHomeContent() {
         <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <p class="text-sm font-semibold text-emerald-900">Mod Kemaskini Aktif (${currentUser}) — Perubahan disimpan terus ke laman web dan dipaparkan kepada awam dalam 1–2 minit.</p>
+                <p class="text-sm font-semibold text-emerald-900">Mod Kemaskini Aktif (${currentUser}) — Perubahan disimpan terus ke laman web dan terus dipaparkan kepada awam.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button onclick="switchTab('carta-organisasi')" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shadow-sm transition-colors">
@@ -762,7 +755,7 @@ function handleFormSubmit(event) {
 function openLoginModal() {
     document.getElementById('login-error').classList.add('hidden');
     document.getElementById('login-modal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('login-token').focus(), 100);
+    setTimeout(() => document.getElementById('login-email').focus(), 100);
 }
 
 function closeLoginModal() {
@@ -778,14 +771,14 @@ async function handleLoginSubmit(event) {
     submitBtn.disabled = true;
     submitBtn.textContent = 'Menyemak…';
     try {
-        const s = await GH.login(document.getElementById('login-token').value);
+        const s = await DB.login(document.getElementById('login-email').value, document.getElementById('login-password').value);
         isLoggedIn = true;
-        currentUser = s.login;
+        currentUser = s.email;
         closeLoginModal();
         updateAuthUI();
-        await syncPortalData().catch(handleGitHubError);
+        await syncPortalData().catch(handleSaveError);
         renderActiveTab();
-        showToast(`Selamat datang, ${s.name}! Perubahan anda akan disimpan terus ke laman web.`, 'success');
+        showToast(`Selamat datang, ${s.email}! Perubahan anda akan disimpan terus ke laman web.`, 'success');
     } catch (err) {
         errorBox.textContent = err.message || 'Log masuk gagal. Sila cuba lagi.';
         errorBox.classList.remove('hidden');
@@ -796,7 +789,7 @@ async function handleLoginSubmit(event) {
 }
 
 function logoutUser() {
-    GH.logout();
+    DB.logout();
     isLoggedIn = false;
     currentUser = '';
     updateAuthUI();
@@ -951,7 +944,7 @@ async function handleUpdateDataSubmit(event) {
     if (afterTab === activeTabId) {
         renderActiveTab();
     } else {
-        // Halaman seterusnya membaca data terkini dari repo kerana pegawai sedang log masuk
+        // Halaman seterusnya membaca data terkini dari pangkalan data
         switchTab(afterTab);
     }
 }

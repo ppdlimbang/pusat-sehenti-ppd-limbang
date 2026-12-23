@@ -101,8 +101,8 @@ dialog::backdrop{background:rgb(12 18 34/.5)}
 dialog form{padding:24px;display:grid;gap:14px}
 dialog h3{margin:0 0 2px;font-weight:800;font-size:21px;line-height:1.15}
 dialog label{display:grid;gap:6px;font-size:14px;font-weight:600}
-dialog input[type=text],dialog input[type=password],dialog select{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--field);color:var(--ink);padding:0 12px;font-size:16px;font-weight:400}
-dialog input[type=text]:focus,dialog input[type=password]:focus,dialog select:focus{border-color:var(--blue);outline:3px solid color-mix(in srgb,var(--blue) 20%,transparent);outline-offset:0}
+dialog input[type=text],dialog input[type=password],dialog input[type=email],dialog select{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--field);color:var(--ink);padding:0 12px;font-size:16px;font-weight:400}
+dialog input[type=text]:focus,dialog input[type=password]:focus,dialog input[type=email]:focus,dialog select:focus{border-color:var(--blue);outline:3px solid color-mix(in srgb,var(--blue) 20%,transparent);outline-offset:0}
 .dbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
 .dbtn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 .dbtn.del{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
@@ -144,18 +144,9 @@ dialog input[type=text]:focus,dialog input[type=password]:focus,dialog select:fo
 <dialog id="dLogin">
   <form id="fLogin" method="dialog">
     <h3>Log masuk untuk menyunting</h3>
-    <p class="hint" style="margin:0">Hanya pegawai yang diberi akses ke repo portal di GitHub boleh menyunting carta. Masukkan token GitHub anda.</p>
-    <details class="hint" style="margin:0">
-      <summary style="cursor:pointer;font-weight:600">Cara mendapatkan token GitHub</summary>
-      <ol style="margin:8px 0 0;padding-left:18px">
-        <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub › Fine-grained tokens › Generate new token</a>.</li>
-        <li>Repository access: <b>Only select repositories</b> › <b>pusat-sehenti-ppd-limbang</b>.</li>
-        <li>Permissions: <b>Contents</b> › <b>Read and write</b>.</li>
-        <li>Tekan Generate token, salin dan tampal di bawah.</li>
-      </ol>
-      <p style="margin:8px 0 0">Token hanya disimpan dalam tab ini dan hilang apabila tab ditutup.</p>
-    </details>
-    <label>Token GitHub<input type="password" id="lToken" autocomplete="off" spellcheck="false" placeholder="github_pat_..." required></label>
+    <p class="hint" style="margin:0">Hanya pegawai yang didaftarkan sebagai penyunting boleh menyunting carta. Log masuk dengan emel dan kata laluan anda.</p>
+    <label>Emel<input type="email" id="lEmail" autocomplete="username" placeholder="nama@moe.gov.my" required></label>
+    <label>Kata laluan<input type="password" id="lPass" autocomplete="current-password" required></label>
     <p id="lErr" class="hint" style="margin:0;color:var(--red);font-weight:600" hidden></p>
     <div class="row"><span></span><span><button class="dbtn" type="button" id="lCancel">Batal</button><button class="dbtn pri" type="submit" id="lSubmit">Log masuk</button></span></div>
   </form>
@@ -179,16 +170,16 @@ dialog input[type=text]:focus,dialog input[type=password]:focus,dialog select:fo
 </dialog>
 <div id="toast" role="status"></div>
 </div>
-<script src="assets/github-store.js"></script>
+<script src="assets/supabase-store.js"></script>
 <script src="assets/carta-data.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 let S=window.CARTA_DATA||{title:'',sub:'',people:[]};
 let zoom=1,view='';
-/* mod sunting (selepas log masuk GitHub di portal) */
-const PATH='assets/carta-data.js';
-let editing=false,sha=null,dirty=false,saving=false,editId=null,newParent=null;
+/* mod sunting (log masuk Supabase) */
+const KEY='carta';
+let editing=false,ver=null,dirty=false,saving=false,editId=null,newParent=null;
 window.cartaHasUnsavedChanges=()=>dirty;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const colors=['#2f7d6a','#c8553d','#3d6fb6','#8a5a9e','#b7832f','#1f8a9b','#6b7f2a'];
@@ -271,51 +262,30 @@ $('bPng').addEventListener('click',async()=>{
 
 /* ---------- mod sunting ---------- */
 function setStatus(m,kind=''){const s=$('status');s.textContent=m;s.className=kind}
-function parseCarta(text){
-  const w={};new Function('window',text)(w);
-  const d=w.CARTA_DATA;
-  if(!d||!Array.isArray(d.people))throw new Error('Format fail carta-data.js tidak sah.');
-  return d;
-}
-function serializeCarta(){
-  const line=p=>'    '+JSON.stringify({id:p.id,parent:p.parent||null,unit:p.unit||'',name:p.name||'',post:p.post||'',grade:p.grade||'',photo:p.photo||''});
-  return `/**
- * DATA CARTA ORGANISASI PPD LIMBANG
- * Dipaparkan oleh carta.html (tab Carta Organisasi).
- * Dikemas kini melalui mod sunting carta di portal (log masuk GitHub).
- *
- * Cara mengemas kini terus di GitHub:
- *  - parent : id kad yang dilapor kepada (null untuk ketua jabatan)
- *  - unit   : nama sektor atau unit. Untuk kad sektor / unit sahaja, biarkan name kosong.
- *  - name   : tulis "Kosong" untuk jawatan kosong.
- *  - Susunan dalam senarai ini ialah susunan kiri ke kanan dalam carta.
- */
-window.CARTA_DATA = {
-  title: ${JSON.stringify(S.title||'')},
-  sub: ${JSON.stringify(S.sub||'')},
-  people: [
-${S.people.map(line).join(',\n')}
-  ]
-};
-`;
+const validCarta=d=>!!d&&Array.isArray(d.people)&&d.people.length>0;
+function cartaData(){
+  return{title:S.title||'',sub:S.sub||'',people:S.people.map(p=>({id:p.id,parent:p.parent||null,unit:p.unit||'',name:p.name||'',post:p.post||'',grade:p.grade||'',photo:p.photo||''}))};
 }
 function stopEditing(msg){
   editing=false;dirty=false;document.body.classList.remove('editing');
   $('bAdd').hidden=$('bSave').hidden=$('bLogout').hidden=true;$('bLogin').hidden=false;
   setStatus(msg||'',msg?'err':'');render();
 }
+/* muat carta terkini dari pangkalan data; jika belum pernah disimpan, kekalkan carta asal */
 async function loadLatest(){
-  const f=await GH.read(PATH);
-  S=parseCarta(f.text);sha=f.sha;dirty=false;$('bSave').disabled=true;
+  const f=await DB.read(KEY);
+  if(validCarta(f.data))S=f.data;
+  ver=f.version;dirty=false;$('bSave').disabled=true;
+  if(view&&!byId(view))view='';
   readHash();fillSel();fit();
 }
 async function startEditing(){
-  if(typeof GH==='undefined'||!GH.session())return;
+  if(typeof DB==='undefined'||!DB.session())return;
   editing=true;document.body.classList.add('editing');
   $('bAdd').hidden=$('bSave').hidden=$('bLogout').hidden=false;$('bLogin').hidden=true;
   setStatus('Memuatkan carta terkini…');
-  try{await loadLatest();setStatus('Mod sunting · '+GH.session().login+' · klik kad untuk sunting')}
-  catch(e){if(e.code==='bad_token')GH.logout();stopEditing(e.message)}
+  try{await loadLatest();setStatus('Mod sunting · '+DB.session().email+' · klik kad untuk sunting')}
+  catch(e){if(e.code==='bad_token'||e.code==='not_logged_in')DB.logout();stopEditing(e.message)}
 }
 function changed(){
   dirty=true;$('bSave').disabled=false;
@@ -327,20 +297,20 @@ async function save(){
   if(!dirty||saving)return;
   saving=true;$('bSave').disabled=true;setStatus('Menyimpan…');
   try{
-    sha=await GH.write(PATH,serializeCarta(),sha,'Kemas kini carta organisasi');
+    ver=await DB.write(KEY,cartaData(),ver);
     dirty=false;
-    setStatus('Disimpan. Laman web awam akan dikemas kini dalam 1–2 minit.');
+    setStatus('Disimpan. Perubahan kini dipaparkan di laman web.');
     toast('Carta organisasi disimpan');
   }catch(e){
     if(e.code==='conflict'){
       saving=false;
       if(confirm('Carta ini baru diubah oleh orang lain sejak anda mula menyunting.\n\nOK: simpan versi anda dan timpa perubahan mereka.\nBatal: buang perubahan anda dan muat semula versi terkini.')){
-        try{sha=(await GH.read(PATH)).sha;return await save()}catch(e2){setStatus(e2.message,'err')}
+        try{ver=(await DB.read(KEY)).version;return await save()}catch(e2){setStatus(e2.message,'err')}
       }else{
         try{await loadLatest();setStatus('Versi terkini dimuatkan.')}catch(e2){setStatus(e2.message,'err')}
       }
     }else{
-      if(e.code==='bad_token'){GH.logout();stopEditing(e.message);return}
+      if(e.code==='bad_token'||e.code==='not_logged_in'){DB.logout();stopEditing(e.message);return}
       setStatus(e.message||'Gagal menyimpan.','err');toast('Gagal menyimpan');
     }
   }finally{
@@ -390,13 +360,13 @@ $('tree').addEventListener('click',e=>{if(!editing)return;const c=e.target.close
 $('tree').addEventListener('keydown',e=>{if(!editing||(e.key!=='Enter'&&e.key!==' '))return;const c=e.target.closest('.card');if(c){e.preventDefault();openEdit(c.dataset.id)}});
 $('bAdd').addEventListener('click',()=>{const r=roots()[0];openEdit(null,view||(r?r.id:null))});
 $('bSave').addEventListener('click',save);
-$('bLogin').addEventListener('click',()=>{$('lErr').hidden=true;$('fLogin').reset();$('dLogin').showModal();$('lToken').focus()});
+$('bLogin').addEventListener('click',()=>{$('lErr').hidden=true;$('fLogin').reset();$('dLogin').showModal();$('lEmail').focus()});
 $('lCancel').addEventListener('click',()=>$('dLogin').close());
 $('fLogin').addEventListener('submit',async e=>{
   e.preventDefault();
   const b=$('lSubmit');b.disabled=true;b.textContent='Menyemak…';$('lErr').hidden=true;
   try{
-    await GH.login($('lToken').value);
+    await DB.login($('lEmail').value,$('lPass').value);
     $('dLogin').close();$('fLogin').reset();
     await startEditing();
     toast('Mod sunting aktif. Klik kad untuk menyunting.');
@@ -405,7 +375,7 @@ $('fLogin').addEventListener('submit',async e=>{
 });
 $('bLogout').addEventListener('click',()=>{
   if(dirty&&!confirm('Perubahan carta belum disimpan dan akan hilang. Log keluar juga?'))return;
-  GH.logout();
+  DB.logout();
   if(dirty){dirty=false;location.reload();return}
   stopEditing();fit();toast('Anda telah log keluar.');
 });
@@ -419,7 +389,11 @@ $('bBack').addEventListener('click',e=>{
 });
 
 readHash();fillSel();fit();
-startEditing();
+if(typeof DB!=='undefined'&&DB.session())startEditing();
+else if(typeof DB!=='undefined'&&DB.configured()){
+  /* pelawat: papar carta terkini dari pangkalan data */
+  DB.read(KEY).then(f=>{if(!editing&&validCarta(f.data)){S=f.data;readHash();fillSel();fit()}}).catch(()=>{});
+}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(zoom!==1||$('tree').scrollWidth>$('view').clientWidth)fit()});
 }
 </script>

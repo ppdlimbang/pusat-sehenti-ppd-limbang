@@ -1,6 +1,10 @@
 /**
  * DATA PUSAT SEHENTI PPD LIMBANG
  * Merangkumi semua 9 tab utama yang diminta beserta pautan, fungsi, unit, dan dokumen.
+ *
+ * PENTING: data yang dikemas kini di laman web disimpan di Supabase (baris "portal").
+ * Fail ini hanya data asal: dipaparkan sebelum data Supabase dimuatkan, dan jika
+ * Supabase belum diisi atau tidak dapat dihubungi.
  */
 const SECTORS_DATA = [
     {
